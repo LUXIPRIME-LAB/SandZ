@@ -15,20 +15,23 @@ jobs:
       - name: deps
         run: |
           sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install --upgrade buildozer cython==0.29.36 virtualenv
+          sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+          pip install --upgrade pip
+          pip install --upgrade buildozer "cython<3" virtualenv
       - name: cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.buildozer
             .buildozer
-          key: bz-${{ hashFiles('buildozer.spec') }}
+          key: bz-v2-${{ hashFiles('buildozer.spec') }}
       - name: build
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-          yes | buildozer -v android debug
+          buildozer -v android debug
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: apk
           path: bin/*.apk
